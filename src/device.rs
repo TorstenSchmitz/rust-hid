@@ -18,7 +18,7 @@ impl<'a> Device<'a> {
     #[doc(hidden)]
     pub unsafe fn new<'b>(ptr: *const hid_device_info) -> Device<'b> {
         Device {
-            ptr: ptr,
+            ptr,
 
             _marker: PhantomData,
         }
@@ -113,7 +113,7 @@ unsafe fn to_string(value: *const wchar_t) -> Option<String> {
     let mut buffer = [0u8; 256];
     let length = wcstombs(buffer.as_mut_ptr() as *mut _, value, buffer.len());
 
-    if length == size_t::max_value() {
+    if length == size_t::MAX {
         return None;
     }
 

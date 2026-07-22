@@ -1,10 +1,10 @@
-use std::sync::atomic::{AtomicBool, Ordering, ATOMIC_BOOL_INIT};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use devices::Devices;
 use error::{self, Error};
 use sys::*;
 
-static INITIALIZED: AtomicBool = ATOMIC_BOOL_INIT;
+static INITIALIZED: AtomicBool = AtomicBool::new(false);
 
 /// The device manager.
 pub struct Manager;
@@ -43,12 +43,12 @@ impl Drop for Manager {
 impl Manager {
     /// Find the wanted device, `vendor` or `product` are given it will
     /// returns only the matches devices.
-    pub fn find(&self, vendor: Option<u16>, product: Option<u16>) -> Devices {
+    pub fn find(&self, vendor: Option<u16>, product: Option<u16>) -> Devices<'_> {
         unsafe { Devices::new(vendor, product) }
     }
 
     /// Return all devices.
-    pub fn devices(&self) -> Devices {
+    pub fn devices(&self) -> Devices<'_> {
         self.find(None, None)
     }
 }

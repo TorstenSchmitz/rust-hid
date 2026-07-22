@@ -12,7 +12,7 @@ pub struct Handle {
 impl Handle {
     #[doc(hidden)]
     pub unsafe fn new(ptr: *mut hid_device) -> Self {
-        Handle { ptr: ptr }
+        Handle { ptr }
     }
 
     #[doc(hidden)]
@@ -33,18 +33,18 @@ impl Handle {
             match hid_set_nonblocking(self.as_mut_ptr(), if value { 1 } else { 0 }) {
                 0 => Ok(self),
 
-                _ => Err(Error::General),
+                int => Err(Error::General(int)),
             }
         }
     }
 
     /// The data accessor.
-    pub fn data(&mut self) -> Data {
+    pub fn data(&mut self) -> Data<'_> {
         unsafe { Data::new(self) }
     }
 
     /// The feature accessor.
-    pub fn feature(&mut self) -> Feature {
+    pub fn feature(&mut self) -> Feature<'_> {
         unsafe { Feature::new(self) }
     }
 }
@@ -56,8 +56,8 @@ pub struct Data<'a> {
 
 impl<'a> Data<'a> {
     #[doc(hidden)]
-    pub unsafe fn new(handle: &mut Handle) -> Data {
-        Data { handle: handle }
+    pub unsafe fn new(handle: &mut Handle) -> Data<'_> {
+        Data { handle }
     }
 
     /// Write data to the device.
@@ -81,7 +81,7 @@ impl<'a> Data<'a> {
         let mut buffer = vec![0u8; data.len() + 1];
 
         buffer[0] = id;
-        (&mut buffer[1..]).copy_from_slice(data);
+        buffer[1..].copy_from_slice(data);
 
         self.write(&buffer)
     }
@@ -149,8 +149,8 @@ pub struct Feature<'a> {
 
 impl<'a> Feature<'a> {
     #[doc(hidden)]
-    pub unsafe fn new(handle: &mut Handle) -> Feature {
-        Feature { handle: handle }
+    pub unsafe fn new(handle: &mut Handle) -> Feature<'_> {
+        Feature { handle }
     }
 
     /// Send a feature request.
