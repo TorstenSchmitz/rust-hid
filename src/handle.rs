@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use error::{self, Error};
+use crate::error::{self, Error};
 use libc::c_int;
 use sys::*;
 

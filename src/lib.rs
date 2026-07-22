@@ -5,7 +5,7 @@ mod error;
 pub use error::{Error, Result};
 
 mod manager;
-pub use manager::{init, Manager};
+pub use manager::{Manager, init};
 
 mod devices;
 pub use devices::Devices;

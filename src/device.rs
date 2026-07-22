@@ -2,8 +2,8 @@ use std::ffi::CStr;
 use std::marker::PhantomData;
 use std::path::Path;
 
-use error::{self, Error};
-use handle::Handle;
+use crate::error::{self, Error};
+use crate::handle::Handle;
 use libc::{size_t, wchar_t, wcstombs};
 use sys::*;
 
@@ -111,7 +111,7 @@ impl<'a> Device<'a> {
 unsafe fn to_string(value: *const wchar_t) -> Option<String> {
     // USB descriptors are limited to 255 bytes.
     let mut buffer = [0u8; 256];
-    let length = wcstombs(buffer.as_mut_ptr() as *mut _, value, buffer.len());
+    let length = unsafe { wcstombs(buffer.as_mut_ptr() as *mut _, value, buffer.len()) };
 
     if length == size_t::MAX {
         return None;

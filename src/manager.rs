@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use devices::Devices;
-use error::{self, Error};
+use crate::devices::Devices;
+use crate::error::{self, Error};
 use sys::*;
 
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
